@@ -1,0 +1,9 @@
+[project]
+name = "simulador-atendimento-zap"
+version = "0.1.0"
+description = "Simulador de custo e qualidade de atendimento com IA no WhatsApp (dados fictícios)"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
