@@ -1,10 +1,8 @@
-import html
-
 import plotly.graph_objects as go
 import streamlit as st
 
 import comum
-from comum import brl, num_br
+from comum import brl
 from simulador.casos import PERSONAS
 
 aj = comum.ajustes()
@@ -23,48 +21,7 @@ if comparar:
     outros = [f for f in aj.fornecedores if f != forn_a] or aj.fornecedores
     forn_b = c3.selectbox("Segundo fornecedor", outros, format_func=comum.nome)
 
-CAMADAS = {"sem IA": "⚙️ sem IA (regra pronta)", "pequeno": "🟢 modelo pequeno", "grande": "🔵 modelo grande",
-           "grande (cascata)": "🔁 grande (refeito após checagem)", "único": "🔵 modelo único"}
-
-st.markdown(
-    """
-    <style>
-    .chat {display:flex; flex-direction:column; gap:6px; font-size:0.92rem;}
-    .linha {display:flex; gap:8px; align-items:flex-start;}
-    .linha.cliente {justify-content:flex-start;}
-    .linha.empresa {justify-content:flex-end;}
-    .balao {max-width:62%; padding:8px 11px; border-radius:12px; line-height:1.35;
-            border:1px solid rgba(128,128,128,0.30); overflow-wrap:anywhere;}
-    .cliente .balao {background:rgba(128,128,128,0.12); border-top-left-radius:2px;}
-    .empresa .balao {background:rgba(37,211,102,0.18); border-top-right-radius:2px;}
-    .hora {font-size:0.72rem; opacity:0.7; margin-top:3px; text-align:right;}
-    .cartao {width:36%; min-width:150px; font-size:0.76rem; padding:6px 8px; border-radius:8px;
-             border:1px dashed rgba(128,128,128,0.55); line-height:1.4;}
-    .nota {align-self:center; font-size:0.78rem; opacity:0.85; padding:3px 10px; border-radius:10px;
-           border:1px solid rgba(128,128,128,0.35);}
-    .descarte {align-self:flex-end; font-size:0.78rem; padding:4px 10px; border-radius:8px;
-               border:1px solid rgba(220,80,60,0.7);}
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
-
-
-def cartao(e: dict) -> str:
-    camada = CAMADAS.get(e.get("camada", ""), e.get("camada", ""))
-    modelo = cat.modelos[e["modelo"]].nome if e.get("modelo") in cat.modelos else "—"
-    ferr = ", ".join(e.get("ferramentas") or []) or "nenhuma"
-    linhas = [f"<b>{camada}</b>", f"Modelo: {html.escape(modelo)}"]
-    if e.get("camada") != "sem IA":
-        linhas += [f"Chamadas à IA: {e.get('chamadas', 0)}",
-                   f"Tokens novos: {num_br(e.get('entrada_nova', 0), 0)} · do cache: {num_br(e.get('cache_lido', 0), 0)}",
-                   f"Tokens de saída: {num_br(e.get('saida', 0), 0)}", f"Ferramentas: {html.escape(ferr)}"]
-    linhas += [f"IA: {brl(e.get('custo_usd', 0) * aj.cambio, 4)}",
-               f"WhatsApp: {brl(e.get('custo_whatsapp_usd', 0) * aj.cambio, 4)} ({e.get('baloes', 1)} balão"
-               f"{'ões' if e.get('baloes', 1) > 1 else ''})"]
-    if not e.get("adequada", True):
-        linhas.append("❗ resposta inadequada (o modelo errou)")
-    return "<div class='cartao'>" + "<br>".join(linhas) + "</div>"
+comum.estilo_chat()
 
 
 def desenhar(fornecedor: str) -> None:
@@ -93,24 +50,7 @@ def desenhar(fornecedor: str) -> None:
                           xaxis_title="Horário simulado", yaxis_title="R$", showlegend=False)
         comum.grafico(fig, f"custo_acumulado_{persona}_{fornecedor}")
 
-    partes = ["<div class='chat'>"]
-    for e in log:
-        texto = html.escape(e.get("texto", ""))
-        if e["lado"] == "cliente":
-            tipo = "" if e.get("tipo") in ("text", None) else f" <i>({e['tipo']})</i>"
-            partes.append(f"<div class='linha cliente'><div class='balao'>{texto}{tipo}"
-                          f"<div class='hora'>{e['horario']}</div></div></div>")
-        elif e["lado"] == "empresa":
-            interativo = " 📋 <i>lista interativa</i>" if e.get("tipo") == "interativo" else ""
-            partes.append(f"<div class='linha empresa'>{cartao(e)}<div class='balao'>{texto}{interativo}"
-                          f"<div class='hora'>{e['horario']}</div></div></div>")
-        elif e["lado"] == "descarte":
-            partes.append(f"<div class='descarte'>🗑️ {texto} {e.get('chamadas', 0)} chamada(s) jogada(s) fora, "
-                          f"{brl(e.get('custo_usd', 0) * aj.cambio, 4)} · {e['horario']}</div>")
-        else:
-            partes.append(f"<div class='nota'>ℹ️ {texto} · {e['horario']}</div>")
-    partes.append("</div>")
-    st.markdown("".join(partes), unsafe_allow_html=True)
+    st.markdown(comum.html_chat(log, aj.cambio), unsafe_allow_html=True)
 
 
 if forn_b:

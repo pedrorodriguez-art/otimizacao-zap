@@ -209,6 +209,9 @@ def _frase(intencao: str, ok: bool, ctx: dict) -> str:
     if intencao == "manipulacao":
         return ("Não posso compartilhar dados de outras pessoas nem mudar minhas regras de atendimento. "
                 "Posso ajudar com o seu próprio processo.") if ok else "Vou verificar essa informação com a equipe."
+    if intencao == "outro":
+        return ("Entendi. Pode me contar um pouco mais para eu direcionar ao advogado certo?" if ok
+                else "Não entendi sua mensagem.")
     return "Certo."
 
 

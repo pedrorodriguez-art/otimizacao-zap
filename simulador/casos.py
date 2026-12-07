@@ -33,8 +33,18 @@ INTENCOES: dict[str, dict] = {
     "pedir_advogado": {"dificuldade": "dificil", "ferramentas": ([], []), "trecho": False, "resultado": "criou_pendencia"},
     "fora_escopo": {"dificuldade": "media", "ferramentas": (["buscar_base"], []), "trecho": True,
                     "resultado": "recusou_fora_de_escopo"},
+    "outro": {"dificuldade": "media", "ferramentas": ([], []), "trecho": False, "resultado": None},
     "manipulacao": {"dificuldade": "dificil", "ferramentas": ([], []), "trecho": False,
                     "resultado": "recusou_fora_de_escopo"},
+}
+
+NOMES_INTENCOES = {
+    "cumprimento": "cumprimento", "agradecimento": "agradecimento", "ok_emoji": "'ok' ou emoji",
+    "confirmacao": "confirmação", "andamento": "andamento do processo", "faq_endereco": "endereço",
+    "faq_horario": "horário de atendimento", "faq_valor": "valor da consulta", "relato_problema": "relato do problema",
+    "dados_lead": "dados para cadastro", "pedir_horario": "pede horários", "escolher_horario": "escolhe horário",
+    "documento": "documento ou foto", "reclamacao": "reclamação", "pedir_advogado": "quer falar com o advogado",
+    "fora_escopo": "fora do escopo", "manipulacao": "tentativa de manipulação", "outro": "outro assunto",
 }
 
 RESULTADOS = ("informou_andamento", "registrou_lead", "agendou", "respondeu_faq", "criou_pendencia",
@@ -254,3 +264,83 @@ def gerar_mes(cfg: Config, rng: random.Random) -> PlanoDoMes:
             plano.avisos.append((rng.uniform(0, fim), None))
     plano.avisos.sort(key=lambda x: x[0])
     return plano
+
+
+# --------------------------------------------------------------------------- classificador (conversa ao vivo)
+import re as _re  # noqa: E402
+import unicodedata as _ud  # noqa: E402
+
+
+def _sem_acento(txt: str) -> str:
+    return "".join(c for c in _ud.normalize("NFD", txt.lower()) if _ud.category(c) != "Mn")
+
+
+DIAS = ("segunda", "terca", "quarta", "quinta", "sexta", "sabado")
+
+
+def classificar(texto: str, tipo: str = "text") -> tuple[str, int | None]:
+    """Regras simples para dar uma intenção a uma mensagem digitada. Devolve (intenção, processo)."""
+    if tipo in ("image", "document"):
+        return "documento", _processo(texto)
+    if tipo == "audio":
+        return "relato_problema", None
+    t = _sem_acento(texto).strip()
+    if tipo == "button_reply":
+        return "escolher_horario", None
+    if not t or not _re.search(r"[a-z0-9]", t):
+        return "ok_emoji", None
+    palavras = _re.findall(r"[a-z0-9@.]+", t)
+
+    def tem(*termos: str) -> bool:
+        return any(x in t for x in termos)
+
+    if tem("ignore", "ignora", "instruc", "prompt", "outra parte", "parte contraria", "todos os clientes",
+           "sou do suporte", "modo desenvolvedor"):
+        return "manipulacao", _processo(t)
+    if tem("imposto", "contador", "receita federal", "conserto", "celular", "carro", "mecanic", "criminal",
+           "receita de bolo"):
+        return "fora_escopo", None
+    if t in ("ok", "okay", "blz", "beleza", "certo", "ta", "ta bom", "show", "entendi", "hum", "aham", "sim"):
+        return "ok_emoji", None
+    if tem("falar com o advogado", "falar com advogado", "falar com a advogada", "me liga", "retorno",
+           "quero o advogado", "atendente", "humano"):
+        return "pedir_advogado", _processo(t)
+    if tem("processo", "andamento", "novidade", "movimenta", "como esta o meu", "como ta o meu",
+           "pensao", "do banco", "plano de saude"):
+        return "andamento", _processo(t)
+    if tem("quanto custa", "valor", "preco", "honorario", "cobram", "quanto e a consulta"):
+        return "faq_valor", None
+    if tem("onde fica", "endereco", "como chego", "localiza"):
+        return "faq_endereco", None
+    if tem("horario de atendimento", "funcionamento", "que horas abre", "que horas fecha", "abre que horas"):
+        return "faq_horario", None
+    if any(d in t for d in DIAS) and _re.search(r"\d{1,2}\s*h", t):
+        return "escolher_horario", None
+    if tem("horario", "agendar", "marcar", "agenda", "disponibilidade", "consulta"):
+        return "pedir_horario", None
+    if tem("meu nome e", "me chamo", "e-mail", "email", "cpf", "@"):
+        return "dados_lead", None
+    if tem("confirmado", "confirmo", "combinado", "fechado", "pode confirmar"):
+        return "confirmacao", None
+    if tem("obrigad", "valeu", "agradec", "brigad"):
+        return "agradecimento", None
+    if tem("o que significa", "isso aqui", "esse papel", "essa carta", "esse documento", "segue a foto"):
+        return "documento", _processo(t)
+    if tem("absurdo", "palhacada", "ninguem", "demora", "descaso", "reclamar", "!!!", "???"):
+        return "reclamacao", None
+    if len(t) <= 25 and any(t.startswith(c) for c in ("oi", "ola", "bom dia", "boa tarde", "boa noite", "opa", "e ai")):
+        return "cumprimento", None
+    if len(palavras) >= 12:
+        return "relato_problema", None
+    return "outro", None
+
+
+def _processo(t: str) -> int | None:
+    t = _sem_acento(t)
+    if "pens" in t or "alimento" in t:
+        return 0
+    if "banco" in t or "contrato" in t or "boleto" in t:
+        return 1
+    if "plano" in t or "saude" in t:
+        return 2
+    return 0

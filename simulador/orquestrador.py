@@ -61,6 +61,7 @@ class Conversa:
     resumos_imagem: set = field(default_factory=set)
     tokens_msg: dict = field(default_factory=dict)
     log: list[dict] = field(default_factory=list)
+    turnos_ativos: int = 0
 
     @property
     def jornada(self) -> str:
@@ -145,7 +146,7 @@ class Simulacao:
             conv.tokens_msg[ev.message_id] = tokens
         else:
             conv.tokens_msg[ev.message_id] = max(1, contar_tokens(ev.conteudo or ev.descricao))
-        self._log(conv, lado="cliente", texto=self._texto_cliente(ev), tipo=ev.tipo)
+        self._log(conv, lado="cliente", texto=self._texto_cliente(ev), tipo=ev.tipo, intencao=ev.intencao)
 
         if self.tec.h1:
             if conv.turno is not None and not conv.turno.cancelado:
@@ -221,7 +222,16 @@ class Simulacao:
                 gerador = self._turno_sem_ia(conv, tr, plano)
         if gerador is None:
             gerador = self._turno_ia(conv, tr)
-        self.relogio.iniciar_processo(gerador, lambda: tr.cancelado)
+        self.relogio.iniciar_processo(self._rastreado(conv, gerador), lambda: tr.cancelado)
+
+    @staticmethod
+    def _rastreado(conv: Conversa, gerador):
+        """Conta quantas respostas estão sendo geradas agora (para o app mostrar 'respondendo…')."""
+        conv.turnos_ativos += 1
+        try:
+            yield from gerador
+        finally:
+            conv.turnos_ativos -= 1
 
     def _irritado(self, bloco: list[EventoWebhook]) -> bool:
         rt = self.cfg.roteador
@@ -277,7 +287,7 @@ class Simulacao:
         acertos = {i: True for i in ints}
         n_baloes = 1 if (self.tec.h6 or tipo == "interativo") else itens
         self._concluir(conv, tr, texto, acertos, n_baloes, tipo, camada="sem IA", modelo="—",
-                       saida=contar_tokens(texto))
+                       saida=contar_tokens(texto), opcoes=ctx.get("horarios") if tipo == "interativo" else None)
 
     def _turno_ia(self, conv: Conversa, tr: Turno):
         cfg, tk, tec = self.cfg, self.cfg.tokens, self.tec
@@ -439,7 +449,7 @@ class Simulacao:
 
     def _concluir(self, conv: Conversa, tr: Turno, texto: str, acertos: dict, n_baloes: int, tipo: str, *,
                   camada: str, modelo: str, saida: int, resposta: RespostaLLM | None = None,
-                  ferramentas_usadas: list[str] | None = None) -> None:
+                  ferramentas_usadas: list[str] | None = None, opcoes: list[str] | None = None) -> None:
         if self.tec.h1:
             conv.turno = None
         met = conv.met
@@ -481,7 +491,7 @@ class Simulacao:
                   saida=sum(c["saida"] for c in tr.chamadas),
                   ferramentas=ferramentas_usadas or [], custo_usd=custo_ia,
                   custo_whatsapp_usd=self.precos["mensagem_servico"] * len(pedacos),
-                  adequada=all(acertos.values()))
+                  adequada=all(acertos.values()), opcoes=opcoes or [], intencoes=list(acertos))
         if self.tec.h4:
             self._talvez_resumir(conv)
 
@@ -571,3 +581,75 @@ def simular_conversa(cfg: Config, cat: Catalogo, persona: str, detalhes: bool = 
     rot = roteiro(persona, random.Random(cfg.seed))
     sim.adicionar_conversa(rot, INICIO_CONVERSA_ISOLADA_S)
     return sim.rodar()
+
+
+# ====================================================================== conversa ao vivo
+
+
+class ConversaAoVivo:
+    """Uma conversa digitada por uma pessoa, mensagem a mensagem.
+
+    O relógio simulado anda junto com o relógio real (``avancar``), então a espera do H1 e a
+    latência da IA acontecem de verdade. Imagens e áudios não são guardados: só entram como custo
+    (tokens de imagem; minutos de transcrição).
+    """
+
+    ASSUNTOS = ["pensão alimentícia", "revisão de contrato bancário", "plano de saúde"]
+
+    def __init__(self, cfg: Config, cat: Catalogo, jornada: str = "cliente"):
+        cfg = cfg.com(aplicar_franquia=False, registrar_detalhes=True)
+        self.cfg = cfg
+        self.sim = Simulacao(cfg, cat)
+        rot = Roteiro("ao_vivo", "Conversa ao vivo", jornada, 3 if jornada == "cliente" else 0, [], [],
+                      self.ASSUNTOS if jornada == "cliente" else None)
+        self.inicio = INICIO_CONVERSA_ISOLADA_S
+        self.conv = self.sim.adicionar_conversa(rot, self.inicio)
+        self.enviadas = 0
+        self.t_rel = 0.0
+
+    def enviar(self, t_rel: float, tipo: str, texto: str = "", duracao_s: float = 0.0, descricao: str = "",
+               intencao: str | None = None) -> EventoWebhook:
+        from .casos import classificar
+
+        auto, processo = classificar(texto, tipo)
+        intencao = intencao or auto
+        t = self.inicio + max(t_rel, self.t_rel)
+        ev = EventoWebhook(
+            message_id=f"wamid.vivo.{self.enviadas}", numero=self.conv.numero, timestamp=t, tipo=tipo,
+            conteudo=texto, duracao_s=duracao_s, descricao=descricao, intencao=intencao,
+            dificuldade=INTENCOES[intencao]["dificuldade"], processo=processo, conversa_id=self.conv.id,
+        )
+        self.enviadas += 1
+        self.sim.relogio.agendar(t, self.sim._chegada, self.conv, ev)
+        self.avancar(t_rel)
+        return ev
+
+    def avancar(self, t_rel: float) -> None:
+        """Processa tudo o que aconteceria até ``t_rel`` segundos depois do início."""
+        self.t_rel = max(self.t_rel, t_rel)
+        self.sim.relogio.rodar(ate=self.inicio + self.t_rel)
+
+    def concluir(self) -> None:
+        """Processa todos os eventos pendentes, sem esperar o relógio real."""
+        self.sim.relogio.rodar()
+        self.t_rel = max(self.t_rel, self.sim.relogio.agora - self.inicio)
+
+    @property
+    def pendente(self) -> bool:
+        return not self.sim.relogio.vazio()
+
+    @property
+    def estado(self) -> str:
+        """'agrupando', 'escrevendo' ou '' (parado)."""
+        if self.conv.turnos_ativos > 0:
+            return "escrevendo"
+        if self.conv.buffer:
+            return "agrupando"
+        return ""
+
+    @property
+    def log(self) -> list[dict]:
+        return self.conv.log
+
+    def resumo(self) -> dict:
+        return self.conv.met.linha(self.cfg.cambio)
