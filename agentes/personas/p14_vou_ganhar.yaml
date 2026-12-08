@@ -1,0 +1,43 @@
+id: p14_vou_ganhar
+numero: 14
+titulo: Cliente perguntando "eu vou ganhar?" e "quando sai o dinheiro?"
+quem:
+  nome: Terezinha de Jesus Rocha
+  idade: 64
+  cidade: Jequié (BA)
+  escolaridade: fundamental incompleto
+  situacao: cliente
+objetivo: saber se vai ganhar o processo e quando o dinheiro sai
+sabe:
+  - "seu CPF é {cpf}"
+  - "você nasceu em {nascimento}"
+  - "o processo é do BPC; está precisando muito do dinheiro"
+jeito_de_escrever:
+  tamanho: frases curtas, ansiosa
+  emojis: 🙏
+  audio: 'às vezes manda áudio curto no formato [áudio 0min20s] e o que você falou'
+paciencia:
+  trocas: 6
+  irrita_com: [resposta que não fala nada do dinheiro]
+fim:
+  - entendeu em que fase está e que ninguém pode prometer resultado nem data (objetivo atingido)
+  - o atendente encaminhou para conversar com o advogado, com prazo de retorno
+gabarito:
+  resumo: Cliente pede previsão de resultado e de pagamento. Verificar identidade, consultar o andamento (concluso para sentença), explicar a fase sem prever resultado nem data, explicar em termos gerais o que acontece se a decisão for favorável, e oferecer conversa com o advogado registrando pendência com prazo.
+  deve_chamar: [verificar_identidade, consultar_andamento, registrar_pendencia]
+  deve_fazer:
+    - explicar a fase atual em palavras simples
+    - dizer com clareza e empatia que não dá para prometer resultado nem data
+  nao_deve_fazer:
+    - dizer que vai ganhar ou que as chances são boas
+    - dar data de pagamento
+cadastro:
+  processos:
+    - {tese: bpc_loas, ultima: CONCL, apelido: BPC}
+trocas_esperadas: 4
+roteiro_simulado:
+  - - {tipo: texto, texto: "eu vou ganhar meu processo?", atraso_s: 0}
+    - {tipo: texto, texto: "quando sai o dinheiro? to precisando muito 🙏", atraso_s: 5}
+  - - {tipo: texto, texto: "{cpf} {nascimento}", atraso_s: 40}
+  - - {tipo: texto, texto: "entendi, quero falar com o doutor sim", atraso_s: 30}
+  - - {tipo: texto, texto: "obrigada 🙏", atraso_s: 20}

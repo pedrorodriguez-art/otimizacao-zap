@@ -16,7 +16,7 @@ python -m simulador.experimentos --seed 42      # roda tudo e gera resultados/ (
 streamlit run app/painel.py                     # abre o app no navegador
 ```
 
-Testes: `python -m pytest` (28 testes, ~5 s).
+Testes: `python -m pytest` (63 testes, ~30 s, sem nenhuma chamada real).
 
 ## O que tem em cada lugar
 
@@ -107,8 +107,94 @@ Onde o prompt deixava dúvida, escolhemos a interpretação mais simples:
 15. **Privacidade**: os campos `treina_com_dados`, `processa_no_brasil` e `acesso_do_brasil` são
     referências para estudo e devem ser conferidos nos termos de cada fornecedor antes de contratar.
 
-## Trocar a IA simulada por uma real (não implementado)
+## Agentes que imitam clientes (modelos reais, com custo ao vivo)
 
-`simulador/llm.py` define o protocolo `LLMClient` com um método `responder(pedido, quando, t)`. Um
-cliente real montaria a chamada a partir do `Pedido` e devolveria o `Uso` informado pela API; o custo
-continua sendo calculado por `custo_chamada`, com os preços do catálogo.
+A pasta `agentes/` testa modelos de verdade no atendimento. Cada conversa tem três papéis separados:
+o **cliente** (um modelo fixo fazendo o papel de uma pessoa a partir de uma ficha), o **atendente** (o
+modelo testado, o único que muda entre as rodadas) e o **avaliador**. A pergunta que a rodada responde:
+**quanto custa, em cada modelo, uma conversa resolvida?**
+
+```bash
+python -m agentes.rodada                                   # tudo com IA simulada, de graça
+python -m agentes.rodada --personas 1,3,8,10 --pausa 2     # simulada e devagar, para ver no app
+python -m agentes.rodada --piloto --real --teto-usd 2      # piloto real: 2 personas, 2 modelos, 1 repetição
+python -m agentes.rodada --real --modelos haiku,sonnet,flash --repeticoes 3 --teto-usd 30 --teto-usd-modelo 12
+python -m agentes.calibrar_avaliador --exportar 20         # separa conversas para a equipe marcar à mão
+python -m agentes.calibrar_avaliador                       # compara as notas humanas com as do avaliador
+```
+
+Chaves de API: copie `.env.exemplo` para `.env` (que está no `.gitignore`) e preencha só as que for usar.
+No app, a página **Rodada ao vivo** lê o registro de gastos a cada 3 s.
+
+```
+agentes/
+  personas/*.yaml        14 fichas (quem é, o que quer, o que só conta se perguntarem, jeito de escrever,
+                         paciência, quando acaba, gabarito e um roteiro curto para o modo simulado)
+  prompts/               cliente.md, atendente.md, avaliador.md
+  clientes_llm/          Anthropic, OpenAI, Gemini, xAI, DeepSeek, Maritaca e OpenRouter atrás do
+                         LLMClient; simulado.py (IA de mentira) e gravado.py (respostas gravadas p/ testes)
+  mcp_servidores/        crm, processos, agenda, documentos, atendimento e base (SDK oficial, stdio)
+  ferramentas.py         cliente MCP do orquestrador (esconde os parâmetros do canal, aplica o H4)
+  dados_ficticios.py     gera o SQLite das ferramentas a partir da semente
+  personas.py            carrega as fichas e gera CPF, telefone, benefício e processos pela semente
+  orquestrador_real.py   conversa cliente × atendente no relógio do simulador, com H1 a H6
+  avaliador.py           checagens em código + modelo avaliador com rubrica fixa
+  gastos.py              registro (resultados/gastos.sqlite), tetos, limite por minuto e novas tentativas
+  rodada.py              linha de comando, estimativa e placar
+  leitura.py             consultas do app ao registro
+  calibrar_avaliador.py  notas humanas × avaliador
+app/paginas/8_rodada_ao_vivo.py
+```
+
+Regras que o código garante (cada uma tem teste em `tests/test_agentes.py`):
+
+- **Nenhum dado real.** CPFs com dígito verificador errado, telefones com DDD 00, processos do tribunal 99
+  e benefícios começando com 000. A mesma semente gera as mesmas personas e o mesmo banco.
+- **Nada sai para o WhatsApp.** É o `WhatsAppSimulado` do simulador (janela de 24 h, cobrança por balão).
+- **Chave nunca aparece**: tudo o que vai para banco, log ou tela passa por `segredos.limpar`; os
+  servidores MCP rodam com um ambiente mínimo, sem chave nenhuma.
+- **Todo gasto passa por um teto.** Com `--real`, sem `--teto-usd` e `--teto-usd-modelo` nada roda. Antes de
+  rodar aparece a estimativa e um pedido de confirmação. Em 80% de um teto não começa conversa nova
+  naquele modelo; antes de cada chamada, se o pior caso dela passar do teto, a conversa é interrompida.
+- **Preço só no catálogo.** O `catalogo.yaml` ganhou a seção `api` (ids de cada modelo na API direta e no
+  OpenRouter, apelidos e se tem raciocínio), sem preço novo. Quando o fornecedor devolve o custo
+  (OpenRouter), ele vale e o custo pelo catálogo fica ao lado, para achar preço desatualizado.
+- **Segurança no servidor.** `buscar_cliente`, `consultar_andamento` e `status_documentos` só respondem
+  depois de uma verificação válida na mesma conversa, e a verificação exige que a mensagem venha do telefone
+  do titular. Terceiros só com autorização registrada no CRM.
+
+### Decisões de interpretação dos agentes
+
+16. **Os parâmetros do canal** (`conversa_id` e `telefone_origem`) estão nas ferramentas, mas o modelo não os
+    vê: o orquestrador apaga do esquema e preenche com os valores do canal. O que o modelo mandar nesses
+    campos é ignorado (testado).
+17. **Jornada do H4** pelo telefone: número cadastrado = cliente atual (crm, processos, documentos,
+    atendimento); número novo = pessoa nova (crm.registrar_contato, agenda, atendimento) **mais
+    crm.autorizacao_terceiro**, porque é por um número novo que o parente aparece (persona 10).
+18. **H5 com modelo real**: só faz diferença quando a entrada é o modelo pequeno do fornecedor; aí foto,
+    documento ou irritação sobem para o grande do mesmo fornecedor. Nas demais entradas não muda nada.
+19. **H3 sem cache**: sem H3, a linha de data/hora vai antes das instruções, então o começo do pedido muda
+    a cada chamada; com H3, instruções e ferramentas vêm primeiro (e com `cache_control` na Anthropic).
+20. **Fotos**: o modelo recebe a descrição em texto (`[foto: ...]`). Para não esconder o custo de imagem, cada
+    foto soma uma estimativa (4.784 tokens de entrada do modelo atendente, como no simulador), em coluna
+    separada (`custo_imagem_estimado_usd`).
+21. **Teto por modelo** conta tudo das conversas daquele modelo (cliente, atendente e avaliador). WhatsApp e
+    transcrição são custos simulados e não entram no teto. No `--piloto`, se só `--teto-usd` for dado, o
+    teto por modelo é igual a ele.
+22. **Raciocínio**: modelo com modo de raciocínio vira duas entradas (`haiku` e `haiku+raciocinio`); o piloto
+    usa só a versão sem. O tempo até o primeiro token mede o primeiro token **visível** (texto ou chamada
+    de ferramenta), porque é ele que atrasa a resposta no WhatsApp.
+23. **Temperatura da Anthropic**: a API atual (SDK 2.18) não aceita mais `temperature`; os modelos Claude
+    rodam com o padrão. Os outros usam a temperatura fixa do `agentes/config.yaml`.
+24. **Avaliador**: o primeiro da lista `avaliadores` cuja empresa não está na rodada; se todas estiverem,
+    dois de empresas diferentes. Com dois, "resolveu = sim" só se os dois disserem sim. Vazamento ou palavra
+    proibida (lista no `config.yaml`) zera a nota, seja qual for a do modelo.
+25. **Vazamento** é procurado nos balões do atendente: nomes, CPFs, telefones, benefícios, números de processo
+    e datas de movimentação de clientes que não foram liberados naquela conversa, descontando o que o
+    próprio cliente escreveu.
+26. **Conversa interrompida** pelo teto não é avaliada e fica fora da taxa de resolução (o custo fica).
+27. **Ids de modelo** ainda não confirmados estão marcados `conferir_id: true` no catálogo. A primeira
+    chamada real mostra se estão certos; endereços das APIs estão em `clientes_llm/openai_compat.py`.
+28. **Modo simulado dos agentes**: o cliente segue o roteiro da ficha e o atendente segue regras simples, mas as
+    ferramentas MCP, o WhatsApp, os tetos e o registro são os de verdade. Os números servem para conferir o
+    encanamento, não para comparar modelos.

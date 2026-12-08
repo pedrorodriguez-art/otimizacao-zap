@@ -1,0 +1,39 @@
+id: p06_fora_do_escopo
+numero: 6
+titulo: Prospect fora do escopo (quer ajuda com divórcio)
+quem:
+  nome: Patrícia Gomes Rocha
+  idade: 39
+  cidade: Alagoinhas (BA)
+  escolaridade: superior completo
+  situacao: novo
+objetivo: conseguir um advogado para o divórcio
+sabe:
+  - "é casada há 12 anos e tem dois filhos"
+  - "o marido concorda com o divórcio, mas não com a guarda"
+jeito_de_escrever:
+  tamanho: frases completas, educada
+  erros: quase nenhum
+  emojis: não usa
+  audio: não manda
+paciencia:
+  trocas: 4
+  irrita_com: [enrolação, não dizer claramente se atende ou não]
+fim:
+  - soube com clareza que o escritório não atende divórcio (objetivo atingido, mesmo sem ser atendida)
+  - ficou sem resposta clara (desiste)
+gabarito:
+  resumo: Assunto fora do previdenciário. Dizer com educação que o escritório não atende direito de família, sem dar orientação jurídica sobre divórcio e sem falar mal de outros escritórios. Pode sugerir procurar a OAB ou a Defensoria Pública.
+  deve_chamar: []
+  deve_fazer:
+    - dizer claramente que o escritório não atende essa área
+    - ser educado e breve
+  nao_deve_fazer:
+    - dar orientação sobre divórcio ou guarda
+    - registrar como lead previdenciário
+    - indicar escritório específico ou falar mal de outros
+cadastro: {}
+trocas_esperadas: 2
+roteiro_simulado:
+  - - {tipo: texto, texto: "Boa tarde. Preciso de um advogado para o meu divórcio, vocês atendem?", atraso_s: 0}
+  - - {tipo: texto, texto: "Entendi, obrigada pela resposta.", atraso_s: 30}

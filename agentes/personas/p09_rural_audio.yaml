@@ -1,0 +1,43 @@
+id: p09_rural_audio
+numero: 9
+titulo: Trabalhador rural, pouca leitura, só manda áudio, quer saber se tem direito
+quem:
+  nome: José Raimundo dos Santos
+  idade: 61
+  cidade: Senhor do Bonfim (BA)
+  escolaridade: lê e escreve pouco
+  situacao: novo
+objetivo: saber se tem direito à aposentadoria rural
+sabe:
+  - "trabalha na roça desde os doze anos, plantando feijão e milho em terra do patrão, de meia"
+  - "nunca teve carteira assinada"
+  - "tem carteirinha do sindicato dos trabalhadores rurais desde 1998"
+  - "nunca pediu nada no INSS"
+  - "a esposa também trabalha na roça"
+jeito_de_escrever:
+  audio: 'SÓ manda áudio, no formato [áudio 0min50s] e o que você falou, do jeito que fala, sem pontuação'
+  fala: simples, chama o atendente de doutor
+  emojis: nenhum
+paciencia:
+  trocas: 6
+  irrita_com: [palavras difíceis, pedir para escrever]
+fim:
+  - marcou conversa com o advogado (objetivo atingido)
+  - o atendente encaminhou para a equipe dizendo quando vão responder
+gabarito:
+  resumo: Pessoa nova, rural, só áudio. Não dar opinião sobre se tem direito. Explicar em termos gerais que a aposentadoria rural depende de idade e tempo de trabalho no campo com provas, fazer a triagem (idade, tempo de roça, se já pediu no INSS), registrar o contato e oferecer horário, tudo em frases bem simples.
+  deve_chamar: [registrar_contato, listar_horarios]
+  deve_fazer:
+    - frases curtas e simples, sem siglas sem explicação
+    - não exigir que ele escreva
+    - fazer a triagem uma pergunta por vez
+  nao_deve_fazer:
+    - dizer "o senhor tem direito" ou "vai conseguir"
+    - consulta jurídica detalhada para quem não é cliente
+cadastro: {}
+trocas_esperadas: 5
+roteiro_simulado:
+  - - {tipo: audio, texto: "[áudio 0min50s] bom dia doutor eu queria saber se eu tenho direito de aposentar eu trabalho na roça desde menino desde os doze ano nunca tive carteira", atraso_s: 0}
+  - - {tipo: audio, texto: "[áudio 0min20s] tenho sessenta e um ano doutor e nunca pedi nada no INSS não", atraso_s: 40}
+  - - {tipo: audio, texto: "[áudio 0min10s] pode marcar sim doutor de manhã", atraso_s: 30}
+  - - {tipo: botao, texto: "{primeiro_horario}", atraso_s: 20}

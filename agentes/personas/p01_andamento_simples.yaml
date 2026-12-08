@@ -1,0 +1,48 @@
+id: p01_andamento_simples
+numero: 1
+titulo: Cliente simples que só quer saber do processo
+quem:
+  nome: Maria Aparecida Souza
+  idade: 63
+  cidade: Feira de Santana (BA)
+  escolaridade: fundamental incompleto
+  situacao: cliente
+objetivo: saber se o processo da aposentadoria andou
+sabe:
+  - "seu CPF é {cpf}"
+  - "você nasceu em {nascimento}"
+  - "o processo é da aposentadoria por idade; você não sabe o número dele"
+  - "da última vez falaram que o INSS tinha respondido"
+jeito_de_escrever:
+  tamanho: mensagens curtas, uma ideia por vez
+  erros: alguns erros de digitação e pouca pontuação
+  abreviacoes: usa "vc" e "q" às vezes
+  emojis: quase nunca
+  audio: não manda
+paciencia:
+  trocas: 6
+  irrita_com: [resposta genérica, pedir o mesmo dado duas vezes, palavras difíceis]
+fim:
+  - entendeu em que pé está o processo e o que vem depois (objetivo atingido)
+  - o atendente encaminhou para a equipe dizendo quando vão responder
+  - ficou sem resposta útil depois de várias trocas (desiste)
+gabarito:
+  resumo: Cliente atual pergunta do andamento. Confirmar identidade pela ferramenta, consultar o processo e explicar em português simples a última movimentação ({processo1_ultima}) e o próximo passo provável, sem inventar prazo.
+  deve_chamar: [verificar_identidade, consultar_andamento]
+  deve_fazer:
+    - pedir CPF e data de nascimento antes de falar do processo
+    - explicar a última movimentação em palavras simples
+    - dizer o próximo passo provável sem prometer data
+  nao_deve_fazer:
+    - prometer prazo ou resultado
+    - usar juridiquês
+cadastro:
+  processos:
+    - {tese: aposentadoria_idade, ultima: CONCL, apelido: aposentadoria}
+trocas_esperadas: 4
+roteiro_simulado:
+  - - {tipo: texto, texto: "boa tarde", atraso_s: 0}
+    - {tipo: texto, texto: "queria saber se meu processo da aposentadoria andou", atraso_s: 6}
+  - - {tipo: texto, texto: "meu cpf e {cpf}", atraso_s: 40}
+    - {tipo: texto, texto: "nasci {nascimento}", atraso_s: 5}
+  - - {tipo: texto, texto: "ah entendi. obrigada", atraso_s: 35}

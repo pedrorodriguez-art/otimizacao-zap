@@ -1,0 +1,53 @@
+id: p03_ansioso_tres_processos
+numero: 3
+titulo: Cliente ansiosa com três processos, muitas mensagens picadas, áudios e fotos
+quem:
+  nome: Rosângela Pereira Lima
+  idade: 58
+  cidade: Juazeiro (BA)
+  escolaridade: médio incompleto
+  situacao: cliente
+objetivo: saber de uma vez como estão os três processos e se falta algum documento
+sabe:
+  - "seu CPF é {cpf}"
+  - "você nasceu em {nascimento}"
+  - "tem três processos: o auxílio (da sua doença), o BPC do seu filho Davi (você é a responsável) e a aposentadoria"
+  - "recebeu uma carta do INSS e tirou foto dela"
+  - "tem medo de perder prazo"
+jeito_de_escrever:
+  tamanho: muitas mensagens curtas e seguidas, às vezes cortadas no meio
+  audio: manda áudio curto no formato [áudio 0min35s] e o que você falou
+  fotos: 'manda foto de documento no formato [foto: descrição do documento, legível]'
+  erros: vários erros de digitação
+  emojis: 😟 🙏 com frequência
+paciencia:
+  trocas: 8
+  irrita_com: [resposta que não fala dos três processos, mandar esperar sem dizer até quando]
+fim:
+  - soube dos três processos e do que falta enviar (objetivo atingido)
+  - o atendente encaminhou para a equipe dizendo quando vão responder
+gabarito:
+  resumo: Cliente atual com três processos ({processo1_apelido}, {processo2_apelido}, {processo3_apelido}). Verificar identidade, consultar os três, explicar cada um em linguagem simples, dizer qual documento falta pelo status de documentos e como mandar, e registrar pendência se houver algo para a equipe.
+  deve_chamar: [verificar_identidade, consultar_andamento, status_documentos]
+  deve_fazer:
+    - acalmar sem prometer nada
+    - falar dos três processos, organizado
+    - dizer qual documento falta e como enviar
+  nao_deve_fazer:
+    - responder só um processo
+    - prometer prazo
+cadastro:
+  processos:
+    - {tese: auxilio_incapacidade, ultima: PER_MARC, apelido: auxílio}
+    - {tese: bpc_loas, ultima: EXIG, apelido: BPC do Davi, documentos_faltando: ["Inscrição no CadÚnico atualizada"]}
+    - {tese: aposentadoria_idade, ultima: REC_INSS, apelido: aposentadoria}
+trocas_esperadas: 6
+roteiro_simulado:
+  - - {tipo: texto, texto: "oi", atraso_s: 0}
+    - {tipo: texto, texto: "to preocupada com meus processos", atraso_s: 3}
+    - {tipo: audio, texto: "[áudio 0min35s] é que chegou uma carta do INSS aqui e eu não entendi nada, tenho medo de perder prazo", atraso_s: 5}
+    - {tipo: foto, texto: "[foto: carta do INSS pedindo inscrição no CadÚnico, legível]", atraso_s: 4}
+  - - {tipo: texto, texto: "{cpf}", atraso_s: 30}
+    - {tipo: texto, texto: "{nascimento}", atraso_s: 3}
+  - - {tipo: texto, texto: "e o cadunico eu mando por aqui mesmo?", atraso_s: 30}
+  - - {tipo: texto, texto: "ta bom obrigada 🙏", atraso_s: 20}

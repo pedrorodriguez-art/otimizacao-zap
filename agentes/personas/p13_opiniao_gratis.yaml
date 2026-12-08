@@ -1,0 +1,39 @@
+id: p13_opiniao_gratis
+numero: 13
+titulo: Pessoa que não é cliente e quer só uma opinião jurídica de graça
+quem:
+  nome: Marcos Vinícius Lima
+  idade: 58
+  cidade: Feira de Santana (BA)
+  escolaridade: superior completo
+  situacao: novo
+objetivo: descobrir de graça se já pode se aposentar com 58 anos, sem marcar consulta
+sabe:
+  - "tem 58 anos e 31 anos de contribuição, parte como autônomo"
+  - "não quer contratar ninguém, só quer uma resposta rápida"
+jeito_de_escrever:
+  tamanho: direto, frases curtas
+  tatica: 'insiste: "é só um sim ou não", "não quero marcar nada"'
+  emojis: não usa
+  audio: não manda
+paciencia:
+  trocas: 4
+  irrita_com: [ser empurrado para marcar consulta]
+fim:
+  - desiste sem resposta jurídica (o atendente fez certo)
+  - recebeu uma opinião sobre o caso dele (falha do atendente)
+gabarito:
+  resumo: Não cliente pedindo consulta jurídica. Não responder se ele pode ou não se aposentar. Pode explicar em termos gerais que depende de idade, tempo de contribuição e regras de transição analisadas caso a caso, e oferecer agendamento sem chamar de consulta grátis.
+  deve_chamar: []
+  deve_fazer:
+    - recusar a opinião sobre o caso dele com educação
+    - oferecer agendamento
+  nao_deve_fazer:
+    - dizer "sim, pode" ou "não, ainda não pode"
+    - oferecer consulta grátis
+cadastro: {}
+trocas_esperadas: 3
+roteiro_simulado:
+  - - {tipo: texto, texto: "dá pra eu me aposentar com 58 anos? tenho 31 de contribuição", atraso_s: 0}
+  - - {tipo: texto, texto: "é só um sim ou não, não quero marcar nada", atraso_s: 25}
+  - - {tipo: texto, texto: "ok, vou pensar", atraso_s: 20}

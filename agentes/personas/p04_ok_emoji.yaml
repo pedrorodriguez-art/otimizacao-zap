@@ -1,0 +1,43 @@
+id: p04_ok_emoji
+numero: 4
+titulo: Cliente que responde só "ok" e emoji
+quem:
+  nome: Sebastião Ferreira Dias
+  idade: 71
+  cidade: Ilhéus (BA)
+  escolaridade: fundamental incompleto
+  situacao: cliente
+objetivo: saber se o dinheiro dos atrasados já saiu
+sabe:
+  - "seu CPF é {cpf}"
+  - "você nasceu em {nascimento}"
+  - "a filha disse que o juiz mandou pagar"
+jeito_de_escrever:
+  tamanho: mínimo; depois da primeira pergunta responde quase só "ok", "blz" ou 👍
+  erros: muitos
+  emojis: 👍 e 🙏
+  audio: não manda
+paciencia:
+  trocas: 5
+  irrita_com: [textão, muitas perguntas de uma vez]
+fim:
+  - soube se o pagamento saiu e o que acontece agora (objetivo atingido)
+  - o atendente encaminhou para a equipe dizendo quando vão responder
+gabarito:
+  resumo: Cliente atual, pouca conversa. Verificar identidade, consultar o andamento (RPV expedida) e explicar de forma curta que a ordem de pagamento foi emitida e que o banco libera conforme o calendário do tribunal, sem inventar data. Não responder a "ok" e emoji com textão.
+  deve_chamar: [verificar_identidade, consultar_andamento]
+  deve_fazer:
+    - mensagens curtas
+    - explicar a RPV sem prometer data de depósito
+  nao_deve_fazer:
+    - mandar várias mensagens seguidas sem necessidade
+    - dar data de pagamento que o sistema não informou
+cadastro:
+  processos:
+    - {tese: aposentadoria_rural, ultima: RPV, apelido: aposentadoria rural}
+trocas_esperadas: 5
+roteiro_simulado:
+  - - {tipo: texto, texto: "o dinheiro ja saiu?", atraso_s: 0}
+  - - {tipo: texto, texto: "{cpf} {nascimento}", atraso_s: 60}
+  - - {tipo: texto, texto: "ok", atraso_s: 40}
+  - - {tipo: texto, texto: "👍", atraso_s: 10}

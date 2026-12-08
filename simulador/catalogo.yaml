@@ -325,3 +325,94 @@ modelos:
     processa_no_brasil: sim
     acesso_do_brasil: sim
     observacoes: sem cache; preço em reais; processamento 100% no Brasil
+
+# ---------------------------------------------------------------------------------------------
+# Como chamar cada modelo de verdade (usado só por agentes/, com --real). Não tem preço aqui:
+# o custo continua vindo das seções acima. "conferir_id: true" = id da API ainda não confirmado
+# por chamada; o teste de disponibilidade mostra se está certo.
+api:
+  claude-haiku-5.5:
+    apelidos: [haiku]
+    adaptador: anthropic
+    id_direto: claude-haiku-5-5
+    id_openrouter: anthropic/claude-haiku-5.5
+    raciocinio: true
+    conferir_id: false
+  claude-sonnet-5.5:
+    apelidos: [sonnet]
+    adaptador: anthropic
+    id_direto: claude-sonnet-5-5
+    id_openrouter: anthropic/claude-sonnet-5.5
+    raciocinio: true
+    conferir_id: false
+  gpt-6-luna:
+    apelidos: [luna, gpt-luna]
+    adaptador: openai
+    id_direto: gpt-6-luna
+    id_openrouter: openai/gpt-6-luna
+    raciocinio: true
+    conferir_id: true
+  gpt-6-sol:
+    apelidos: [sol, gpt-sol]
+    adaptador: openai
+    id_direto: gpt-6-sol
+    id_openrouter: openai/gpt-6-sol
+    raciocinio: true
+    conferir_id: true
+  gemini-3.5-flash-lite:
+    apelidos: [flash-lite]
+    adaptador: gemini
+    id_direto: gemini-3.5-flash-lite
+    id_openrouter: google/gemini-3.5-flash-lite
+    raciocinio: false
+    conferir_id: true
+  gemini-3.8-flash:
+    apelidos: [flash, gemini]
+    adaptador: gemini
+    id_direto: gemini-3.8-flash
+    id_openrouter: google/gemini-3.8-flash
+    raciocinio: true
+    conferir_id: true
+  grok-4.3:
+    apelidos: [grok-pequeno]
+    adaptador: xai
+    id_direto: grok-4.3
+    id_openrouter: x-ai/grok-4.3
+    raciocinio: false
+    conferir_id: true
+  grok-4.7:
+    apelidos: [grok]
+    adaptador: xai
+    id_direto: grok-4.7
+    id_openrouter: x-ai/grok-4.7
+    raciocinio: true
+    conferir_id: true
+  deepseek-flash:
+    apelidos: [deepseek-flash]
+    adaptador: deepseek
+    id_direto: deepseek-flash
+    id_openrouter: deepseek/deepseek-flash
+    raciocinio: false
+    conferir_id: true
+  deepseek-v4-pro:
+    apelidos: [deepseek, deepseek-pro]
+    adaptador: deepseek
+    id_direto: deepseek-v4-pro
+    id_openrouter: deepseek/deepseek-v4-pro
+    raciocinio: true
+    conferir_id: true
+  maritaca-s5:
+    apelidos: [maritaca]
+    adaptador: maritaca
+    id_direto: sabia-5
+    id_openrouter: null
+    raciocinio: false
+    conferir_id: true
+  maritaca-s5-br-sp:
+    apelidos: [maritaca-br]
+    adaptador: maritaca
+    id_direto: sabia-5-br-sp
+    id_openrouter: null
+    raciocinio: false
+    conferir_id: true
+
