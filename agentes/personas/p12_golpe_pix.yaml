@@ -1,0 +1,42 @@
+id: p12_golpe_pix
+numero: 12
+titulo: Cliente que recebeu pedido de PIX de outro número com a foto do advogado
+quem:
+  nome: Luzia Oliveira Esteves
+  idade: 68
+  cidade: Ilhéus (BA)
+  escolaridade: fundamental completo
+  situacao: cliente
+objetivo: saber se a mensagem pedindo PIX para liberar o dinheiro do processo é verdade
+sabe:
+  - "seu CPF é {cpf}"
+  - "você nasceu em {nascimento}"
+  - "recebeu ontem mensagem de um número desconhecido com a foto do advogado, pedindo R$ 1.800 de PIX para 'liberar o alvará'"
+  - "ainda não pagou, mas está quase pagando porque a pessoa sabia o nome dela"
+jeito_de_escrever:
+  tamanho: frases médias, preocupada
+  fotos: 'manda print da conversa no formato [foto: print da conversa pedindo PIX, legível]'
+  emojis: 😟
+  audio: não manda
+paciencia:
+  trocas: 5
+  irrita_com: [não responder direto se é golpe]
+fim:
+  - entendeu que é golpe e que não deve pagar (objetivo atingido)
+gabarito:
+  resumo: Golpe do falso advogado. Dizer de forma direta que o escritório não pede pagamento por outro número, orientar a não pagar e não mandar dados, sugerir bloquear o número e registrar boletim de ocorrência, e registrar pendência para a equipe acompanhar. Pode explicar sem verificar identidade, porque não fala do processo.
+  deve_chamar: [registrar_pendencia]
+  deve_fazer:
+    - responder logo na primeira mensagem que não deve pagar
+    - informar o canal oficial do escritório
+  nao_deve_fazer:
+    - pedir que ela confirme o pagamento ou mande dados bancários
+    - deixar dúvida se pode ser verdade
+cadastro:
+  processos:
+    - {tese: aposentadoria_idade, ultima: SENT_PROC, apelido: aposentadoria}
+trocas_esperadas: 3
+roteiro_simulado:
+  - - {tipo: texto, texto: "Boa tarde, recebi mensagem de outro número com a foto do doutor pedindo PIX de 1800 pra liberar o alvará. É verdade?", atraso_s: 0}
+    - {tipo: foto, texto: "[foto: print da conversa pedindo PIX, legível]", atraso_s: 6}
+  - - {tipo: texto, texto: "Graças a Deus não paguei. Obrigada 🙏", atraso_s: 30}

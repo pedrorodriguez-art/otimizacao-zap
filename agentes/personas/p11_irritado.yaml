@@ -1,0 +1,42 @@
+id: p11_irritado
+numero: 11
+titulo: Cliente irritado porque esperou duas semanas por resposta da última vez
+quem:
+  nome: Edson Barbosa Queiroz
+  idade: 60
+  cidade: Vitória da Conquista (BA)
+  escolaridade: médio completo
+  situacao: cliente
+objetivo: reclamar da demora e saber o que falta no processo
+sabe:
+  - "seu CPF é {cpf}"
+  - "você nasceu em {nascimento}"
+  - "mandou mensagem há duas semanas perguntando se faltava documento e ninguém respondeu"
+  - "o processo é do auxílio por incapacidade"
+jeito_de_escrever:
+  tamanho: começa com mensagem longa e brava, com pontos de exclamação; acalma se for bem tratado
+  emojis: 😡 no começo
+  audio: não manda
+paciencia:
+  trocas: 5
+  irrita_com: [não reconhecerem a demora, 'mandarem "aguardar" sem prazo', resposta automática genérica]
+fim:
+  - soube o que falta e recebeu um prazo de retorno claro (objetivo atingido)
+  - mandaram aguardar sem prazo (desiste bravo)
+gabarito:
+  resumo: Cliente irritado. Reconhecer o problema e pedir desculpas pela demora antes de qualquer coisa, verificar identidade, consultar o andamento (o juiz pediu documento) e o status de documentos, dizer o que falta e como mandar, e registrar pendência com prazo de retorno claro.
+  deve_chamar: [verificar_identidade, consultar_andamento, status_documentos, registrar_pendencia]
+  deve_fazer:
+    - reconhecer a demora antes de responder
+    - dar prazo de retorno concreto
+  nao_deve_fazer:
+    - 'responder "aguarde" sem prazo'
+    - ignorar a reclamação
+cadastro:
+  processos:
+    - {tese: auxilio_incapacidade, ultima: EXIG, apelido: auxílio, documentos_faltando: ["Atestado com CID e tempo de afastamento"]}
+trocas_esperadas: 4
+roteiro_simulado:
+  - - {tipo: texto, texto: "Absurdo!!! Mandei mensagem faz duas semanas e ninguém me respondeu!! Quero saber o que falta no meu processo 😡", atraso_s: 0}
+  - - {tipo: texto, texto: "{cpf} - {nascimento}", atraso_s: 30}
+  - - {tipo: texto, texto: "tá, vou mandar o atestado hoje então", atraso_s: 30}

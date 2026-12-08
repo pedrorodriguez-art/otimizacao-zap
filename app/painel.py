@@ -19,6 +19,7 @@ PAGINAS = Path(__file__).resolve().parent / "paginas"
 paginas = [
     st.Page(PAGINAS / "1_visao_geral.py", title="Visão geral", icon="📊", default=True),
     st.Page(PAGINAS / "0_ao_vivo.py", title="Simulador ao vivo", icon="📱", url_path="ao_vivo"),
+    st.Page(PAGINAS / "8_rodada_ao_vivo.py", title="Rodada ao vivo", icon="🤖", url_path="rodada_ao_vivo"),
     st.Page(PAGINAS / "2_caso_por_modelo.py", title="Caso por modelo", icon="🧾"),
     st.Page(PAGINAS / "3_conversa.py", title="Conversa passo a passo", icon="💬"),
     st.Page(PAGINAS / "4_tecnicas.py", title="Técnicas", icon="🛠️"),

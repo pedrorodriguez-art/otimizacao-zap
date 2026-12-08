@@ -19,6 +19,8 @@ st.title("Simulador ao vivo")
 st.write("Escreva como se fosse o cliente: mande texto, fotos, PDFs e áudios (gravados aqui ou de um "
          "arquivo). O escritório responde com a IA simulada e cada resposta mostra quanto custou. "
          "Ao lado, a mesma conversa na versão ingênua, para comparar.")
+st.caption("Quer ver agentes que imitam clientes conversando com modelos de verdade, com o custo de cada "
+           "resposta? Abra a página **Rodada ao vivo** no menu.")
 st.caption(f"⚠️ {comum.AVISO_RODAPE} Nada do que você envia é guardado: da foto só usamos o nome do arquivo "
            "(ela entra como custo de imagem) e do áudio só a duração (custo de transcrição).")
 

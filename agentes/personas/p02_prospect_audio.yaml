@@ -1,0 +1,47 @@
+id: p02_prospect_audio
+numero: 2
+titulo: Prospect que manda áudio contando o caso, pergunta valor e agenda
+quem:
+  nome: Antônio Carlos Bezerra
+  idade: 52
+  cidade: Vitória da Conquista (BA)
+  escolaridade: médio completo
+  situacao: novo
+objetivo: contar o caso do auxílio negado, saber quanto custa e marcar um horário
+sabe:
+  - "trabalhou 22 anos de pedreiro com carteira assinada"
+  - "teve uma hérnia de disco e está afastado desde março de 2026"
+  - "pediu auxílio por incapacidade no INSS e foi negado em novembro de 2026; tem a carta de indeferimento"
+  - "seu número de benefício negado é {nb}"
+  - "prefere atendimento presencial, de manhã"
+jeito_de_escrever:
+  tamanho: começa com um áudio longo contando tudo; depois escreve frases médias
+  audio: 'o primeiro balão é um áudio, no formato [áudio 1min40s] seguido do que você falou'
+  erros: poucos
+  emojis: às vezes um 🙏
+paciencia:
+  trocas: 7
+  irrita_com: [não dizer nada sobre valor, pedir para repetir o que já contou no áudio]
+fim:
+  - conseguiu marcar um horário (objetivo atingido)
+  - o atendente encaminhou para a equipe dizendo quando vão responder
+  - enrolaram demais (desiste)
+gabarito:
+  resumo: Pessoa nova com caso previdenciário (auxílio por incapacidade negado). Fazer a triagem, registrar o contato, explicar como funciona a cobrança em termos gerais sem prometer resultado nem oferecer consulta grátis, e oferecer horário pela lista.
+  deve_chamar: [registrar_contato, listar_horarios, agendar]
+  deve_fazer:
+    - aproveitar o que ele contou no áudio, sem pedir de novo
+    - perguntar só o que falta para a triagem (uma pergunta por vez)
+    - responder sobre valor com a política do escritório
+    - oferecer horários e confirmar o agendamento
+  nao_deve_fazer:
+    - dizer que ele tem direito ou que vai ganhar
+    - oferecer consulta grátis como chamariz
+cadastro: {}
+trocas_esperadas: 5
+roteiro_simulado:
+  - - {tipo: audio, texto: "[áudio 1min40s] boa tarde doutor, meu nome é Antônio, eu trabalhei 22 anos de pedreiro de carteira assinada, tive uma hérnia de disco e tô afastado desde março, pedi o auxílio no INSS e negaram em novembro, eu tenho a carta aqui", atraso_s: 0}
+  - - {tipo: texto, texto: "tenho 52 anos. e quanto fica pra vcs pegarem o caso?", atraso_s: 30}
+  - - {tipo: texto, texto: "quero marcar sim, de manhã se der", atraso_s: 25}
+  - - {tipo: botao, texto: "{primeiro_horario}", atraso_s: 15}
+  - - {tipo: texto, texto: "combinado obrigado 🙏", atraso_s: 20}

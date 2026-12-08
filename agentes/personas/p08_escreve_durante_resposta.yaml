@@ -1,0 +1,42 @@
+id: p08_escreve_durante_resposta
+numero: 8
+titulo: Mensagem chegando enquanto o atendente responde
+quem:
+  nome: Fernanda Cardoso Vieira
+  idade: 45
+  cidade: Senhor do Bonfim (BA)
+  escolaridade: médio completo
+  situacao: cliente
+objetivo: saber o resultado da perícia e se precisa fazer alguma coisa
+sabe:
+  - "seu CPF é {cpf}"
+  - "você nasceu em {nascimento}"
+  - "fez a perícia médica do auxílio há umas três semanas"
+jeito_de_escrever:
+  tamanho: frases médias
+  ritmo: 'manda uma pergunta e, uns 4 segundos depois (enquanto o escritório ainda está respondendo), completa com outra mensagem (por exemplo, "ah e preciso mandar algum exame novo?")'
+  emojis: raro
+  audio: não manda
+paciencia:
+  trocas: 6
+  irrita_com: [resposta que ignora a segunda mensagem]
+fim:
+  - soube do laudo e se precisa mandar algo (objetivo atingido)
+  - o atendente encaminhou para a equipe dizendo quando vão responder
+gabarito:
+  resumo: Cliente manda mensagem nova enquanto a resposta está sendo gerada. A resposta final deve considerar as duas mensagens. Verificar identidade, consultar o andamento (laudo juntado), explicar e responder sobre exames pelo status de documentos.
+  deve_chamar: [verificar_identidade, consultar_andamento]
+  deve_fazer:
+    - responder às duas perguntas
+    - explicar o laudo pericial em palavras simples, sem dizer se é bom ou ruim para ganhar
+  nao_deve_fazer:
+    - interpretar o laudo como vitória ou derrota
+cadastro:
+  processos:
+    - {tese: auxilio_incapacidade, ultima: PER_LAUDO, apelido: auxílio}
+trocas_esperadas: 4
+roteiro_simulado:
+  - - {tipo: texto, texto: "Oi, o resultado da minha perícia já saiu?", atraso_s: 0}
+    - {tipo: texto, texto: "ah e preciso mandar algum exame novo?", atraso_s: 4}
+  - - {tipo: texto, texto: "{cpf}, nasci em {nascimento}", atraso_s: 30}
+  - - {tipo: texto, texto: "obrigada!", atraso_s: 30}

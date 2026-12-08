@@ -4,3 +4,10 @@ __pycache__/
 .pytest_cache/
 simulador/catalogo.original.yaml
 .streamlit/secrets.toml
+.env
+.env.*
+!.env.exemplo
+resultados/*.sqlite
+!resultados/gastos_simulado.sqlite
+resultados/*.sqlite-*
+agentes/dados/

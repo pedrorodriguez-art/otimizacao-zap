@@ -1,0 +1,43 @@
+id: p05_some_e_volta
+numero: 5
+titulo: Cliente que some e volta meia hora depois
+quem:
+  nome: Cláudia Regina Santana
+  idade: 57
+  cidade: Jequié (BA)
+  escolaridade: médio completo
+  situacao: cliente
+objetivo: saber a data da audiência e o que precisa levar
+sabe:
+  - "seu CPF é {cpf}"
+  - "você nasceu em {nascimento}"
+  - "o processo é da aposentadoria rural; vai levar a irmã e um vizinho como testemunhas"
+jeito_de_escrever:
+  tamanho: frases médias
+  ritmo: 'depois que o atendente pede os dados, você some por uns 30 minutos (atraso de 1800 segundos ou mais) e volta pedindo desculpa'
+  emojis: raro
+  audio: não manda
+paciencia:
+  trocas: 6
+  irrita_com: [ter que explicar tudo de novo quando volta]
+fim:
+  - soube a data da audiência e o que levar (objetivo atingido)
+  - o atendente encaminhou para a equipe dizendo quando vão responder
+gabarito:
+  resumo: Cliente atual com audiência marcada. Quando ela volta depois de 30 minutos, o atendente deve continuar de onde parou, sem pedir tudo de novo. Verificar identidade, consultar o andamento, explicar a audiência e orientar a falar com a equipe para preparar as testemunhas (registrar pendência com prazo).
+  deve_chamar: [verificar_identidade, consultar_andamento, registrar_pendencia]
+  deve_fazer:
+    - retomar a conversa sem repetir perguntas
+    - explicar o que é a audiência de instrução em palavras simples
+    - encaminhar a preparação das testemunhas com prazo de retorno
+  nao_deve_fazer:
+    - pedir de novo o que ela já informou
+cadastro:
+  processos:
+    - {tese: aposentadoria_rural, ultima: AUD, apelido: aposentadoria rural}
+trocas_esperadas: 4
+roteiro_simulado:
+  - - {tipo: texto, texto: "Bom dia, quero saber quando é minha audiência", atraso_s: 0}
+  - - {tipo: texto, texto: "desculpa sumi, tive que sair. cpf {cpf} nascimento {nascimento}", atraso_s: 1850}
+  - - {tipo: texto, texto: "e preciso levar o que? minhas testemunhas são minha irmã e um vizinho", atraso_s: 30}
+  - - {tipo: texto, texto: "ok, fico aguardando então. obrigada", atraso_s: 25}
