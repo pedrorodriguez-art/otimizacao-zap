@@ -19,6 +19,7 @@ Passo 2, comparar:
 from __future__ import annotations
 
 import argparse
+import sys
 import json
 import random
 import sqlite3
@@ -152,4 +153,7 @@ def principal(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    # no Windows, com a saída redirecionada, o console usa cp1252 e quebra em "≈", "×"...
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     raise SystemExit(principal())

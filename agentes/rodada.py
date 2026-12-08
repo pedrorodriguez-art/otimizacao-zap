@@ -297,4 +297,7 @@ def resumir(reg: Registro, rodada_id: str, cambio: float) -> list[dict]:
 
 
 if __name__ == "__main__":
+    # no Windows, com a saída redirecionada, o console usa cp1252 e quebra em "≈", "×"...
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     executar()
